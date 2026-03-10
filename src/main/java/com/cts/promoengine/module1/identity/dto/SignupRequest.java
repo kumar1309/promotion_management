@@ -1,0 +1,19 @@
+package com.cts.promoengine.module1.identity.dto;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+@Data
+public class SignupRequest {
+    @NotBlank
+    private String name;
+    @Email
+    private String email;
+    @NotBlank
+    private String password;
+    private String phone;
+    @Min(1)
+    private Integer age;
+}
