@@ -1,8 +1,8 @@
 package com.cts.promoengine.config;
 
-import com.cts.promoengine.common.enums.Role;
-import com.cts.promoengine.module1.identity.entity.InternalUser;
-import com.cts.promoengine.module1.identity.repository.InternalUserRepository;
+import com.cts.promoengine.entity.InternalUser;
+import com.cts.promoengine.enums.Role;
+import com.cts.promoengine.repository.InternalUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

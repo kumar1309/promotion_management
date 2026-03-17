@@ -1,10 +1,10 @@
 package com.cts.promoengine.security;
 
-import com.cts.promoengine.common.enums.Role;
-import com.cts.promoengine.module1.identity.entity.Customer;
-import com.cts.promoengine.module1.identity.entity.InternalUser;
-import com.cts.promoengine.module1.identity.repository.CustomerRepository;
-import com.cts.promoengine.module1.identity.repository.InternalUserRepository;
+import com.cts.promoengine.entity.Customer;
+import com.cts.promoengine.entity.InternalUser;
+import com.cts.promoengine.enums.Role;
+import com.cts.promoengine.repository.CustomerRepository;
+import com.cts.promoengine.repository.InternalUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;

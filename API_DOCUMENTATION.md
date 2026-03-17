@@ -7,7 +7,7 @@
 - Auth type: JWT Bearer Token
 - Header: `Authorization: Bearer <token>`
 
-## Standard Response Wrapper
+## Response Wrapper
 All APIs return:
 
 ```json
@@ -25,11 +25,9 @@ All APIs return:
 - `STORE_MANAGER`
 - `CUSTOMER`
 
-## Module 1: Identity and Access
+## Auth APIs
 
-### 1. Login
-- Method: `POST`
-- URL: `/api/auth/login`
+### POST `/api/auth/login`
 - Access: Public
 
 Request:
@@ -53,9 +51,7 @@ Response:
 }
 ```
 
-### 2. Customer Signup
-- Method: `POST`
-- URL: `/api/auth/customer/signup`
+### POST `/api/auth/customer/signup`
 - Access: Public
 
 Request:
@@ -82,10 +78,13 @@ Response:
 }
 ```
 
-### 3. OAuth Success Callback
-- Method: `GET`
-- URL: `/api/auth/oauth2/success`
+### GET `/api/auth/oauth2/success`
 - Access: Public
+
+Request:
+```json
+{}
+```
 
 Response:
 ```json
@@ -96,9 +95,9 @@ Response:
 }
 ```
 
-### 4. Admin Creates Internal User
-- Method: `POST`
-- URL: `/api/admin/users`
+## Admin User APIs
+
+### POST `/api/admin/users`
 - Access: `ADMIN`
 
 Request:
@@ -123,17 +122,88 @@ Response:
     "email": "maya@promoengine.com",
     "phone": "9000000001",
     "role": "MERCHANDISER",
-    "createdAt": "2026-03-10T21:00:00",
-    "updatedAt": "2026-03-10T21:00:00"
+    "createdAt": "2026-03-17T10:00:00",
+    "updatedAt": "2026-03-17T10:00:00"
   }
 }
 ```
 
-## Module 2: Product and Category Mapping
+### GET `/api/admin/users`
+- Access: `ADMIN`
 
-### 5. Create Category
-- Method: `POST`
-- URL: `/api/catalog/categories`
+Request:
+```json
+{}
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Internal users fetched",
+  "data": [
+    {
+      "userId": 2,
+      "name": "Maya",
+      "email": "maya@promoengine.com",
+      "phone": "9000000001",
+      "role": "MERCHANDISER",
+      "createdAt": "2026-03-17T10:00:00",
+      "updatedAt": "2026-03-17T10:00:00"
+    }
+  ]
+}
+```
+
+### DELETE `/api/admin/users/{userId}`
+- Access: `ADMIN`
+
+Request:
+```json
+{}
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Internal user deleted",
+  "data": null
+}
+```
+
+## Audit Log APIs
+
+### GET `/api/audit-logs`
+- Access: `ADMIN`
+
+Request:
+```json
+{}
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Audit logs fetched",
+  "data": [
+    {
+      "auditId": 1,
+      "userId": 1,
+      "userEmail": "admin@promoengine.com",
+      "userName": "Retail Admin",
+      "action": "PRODUCT_DELETE",
+      "metadata": "Deleted productId=10, sku=PA-1",
+      "timestamp": "2026-03-17T10:25:00"
+    }
+  ]
+}
+```
+
+## Catalog APIs
+
+### POST `/api/catalog/categories`
 - Access: `ADMIN`
 
 Request:
@@ -155,9 +225,46 @@ Response:
 }
 ```
 
-### 6. Create Product
-- Method: `POST`
-- URL: `/api/catalog/products`
+### GET `/api/catalog/categories?q=elect`
+- Access: Authenticated
+
+Request:
+```json
+{}
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Categories fetched",
+  "data": [
+    {
+      "categoryId": 1,
+      "categoryName": "Electronics"
+    }
+  ]
+}
+```
+
+### DELETE `/api/catalog/categories/{categoryId}`
+- Access: `ADMIN`
+
+Request:
+```json
+{}
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Category deleted",
+  "data": null
+}
+```
+
+### POST `/api/catalog/products`
 - Access: `ADMIN`
 
 Request:
@@ -178,6 +285,8 @@ Response:
   "message": "Product created",
   "data": {
     "productId": 1,
+    "categoryId": 1,
+    "categoryName": "Electronics",
     "name": "Smartphone X",
     "sku": "SPX-100",
     "price": 30000,
@@ -186,10 +295,13 @@ Response:
 }
 ```
 
-### 7. Search Products
-- Method: `GET`
-- URL: `/api/catalog/products?q=phone`
+### GET `/api/catalog/products?q=phone`
 - Access: Authenticated
+
+Request:
+```json
+{}
+```
 
 Response:
 ```json
@@ -199,38 +311,37 @@ Response:
   "data": [
     {
       "productId": 1,
+      "categoryId": 1,
+      "categoryName": "Electronics",
       "name": "Smartphone X",
       "sku": "SPX-100",
-      "price": 30000
+      "price": 30000,
+      "imageUrl": "https://img.example.com/spx-100.jpg"
     }
   ]
 }
 ```
 
-### 8. Search Categories
-- Method: `GET`
-- URL: `/api/catalog/categories?q=elect`
-- Access: Authenticated
+### DELETE `/api/catalog/products/{productId}`
+- Access: `ADMIN`
+
+Request:
+```json
+{}
+```
 
 Response:
 ```json
 {
   "success": true,
-  "message": "Categories fetched",
-  "data": [
-    {
-      "categoryId": 1,
-      "categoryName": "Electronics"
-    }
-  ]
+  "message": "Product deleted",
+  "data": null
 }
 ```
 
-## Module 3: Promotion Management
+## Promotion APIs
 
-### 9. Create Promotion
-- Method: `POST`
-- URL: `/api/promotions`
+### POST `/api/promotions`
 - Access: `MERCHANDISER`
 
 Request:
@@ -258,15 +369,29 @@ Response:
   "data": {
     "promotionId": 1,
     "name": "Festival Offer",
-    "status": "PENDING"
+    "description": "10% off on selected products",
+    "status": "PENDING",
+    "discountType": "PERCENTAGE",
+    "discountValue": 10,
+    "minAmount": 1000,
+    "minQuantity": 1,
+    "startDate": "2026-03-10",
+    "endDate": "2026-03-31",
+    "type": "PRODUCT",
+    "createdBy": 2,
+    "productIds": [1],
+    "categoryIds": []
   }
 }
 ```
 
-### 10. Approve or Reject Promotion
-- Method: `PATCH`
-- URL: `/api/promotions/{promotionId}/status?status=APPROVED`
+### PATCH `/api/promotions/{promotionId}/status?status=APPROVED`
 - Access: `STORE_MANAGER`
+
+Request:
+```json
+{}
+```
 
 Response:
 ```json
@@ -280,21 +405,72 @@ Response:
 }
 ```
 
-### 11. List Active Promotions
-- Method: `GET`
-- URL: `/api/promotions/active`
+### GET `/api/promotions/active`
 - Access: Authenticated
 
-### 12. List All Promotions
-- Method: `GET`
-- URL: `/api/promotions`
+Request:
+```json
+{}
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Active promotions",
+  "data": [
+    {
+      "promotionId": 1,
+      "name": "Festival Offer",
+      "status": "APPROVED"
+    }
+  ]
+}
+```
+
+### GET `/api/promotions`
 - Access: `MERCHANDISER`, `STORE_MANAGER`
 
-## Module 4: Coupon Management
+Request:
+```json
+{}
+```
 
-### 13. Create Coupon
-- Method: `POST`
-- URL: `/api/coupons`
+Response:
+```json
+{
+  "success": true,
+  "message": "Promotions fetched",
+  "data": [
+    {
+      "promotionId": 1,
+      "name": "Festival Offer",
+      "status": "APPROVED"
+    }
+  ]
+}
+```
+
+### DELETE `/api/promotions/{promotionId}`
+- Access: `MERCHANDISER`, `STORE_MANAGER`
+
+Request:
+```json
+{}
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Promotion deleted",
+  "data": null
+}
+```
+
+## Coupon APIs
+
+### POST `/api/coupons`
 - Access: `MARKETING_MANAGER`
 
 Request:
@@ -326,26 +502,92 @@ Response:
 }
 ```
 
-### 14. Approve or Reject Coupon
-- Method: `PATCH`
-- URL: `/api/coupons/{couponId}/status?status=APPROVED`
+### PATCH `/api/coupons/{couponId}/status?status=APPROVED`
 - Access: `STORE_MANAGER`
 
-### 15. List Active Coupons
-- Method: `GET`
-- URL: `/api/coupons/active`
+Request:
+```json
+{}
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Coupon status updated",
+  "data": {
+    "couponId": 1,
+    "status": "APPROVED"
+  }
+}
+```
+
+### GET `/api/coupons/active`
 - Access: `CUSTOMER`
 
-### 16. List All Coupons
-- Method: `GET`
-- URL: `/api/coupons`
+Request:
+```json
+{}
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Active coupons",
+  "data": [
+    {
+      "couponId": 1,
+      "couponCode": "SAVE20",
+      "status": "APPROVED"
+    }
+  ]
+}
+```
+
+### GET `/api/coupons`
 - Access: `MARKETING_MANAGER`, `STORE_MANAGER`
 
-## Module 5: Campaign Management
+Request:
+```json
+{}
+```
 
-### 17. Create Campaign
-- Method: `POST`
-- URL: `/api/campaigns`
+Response:
+```json
+{
+  "success": true,
+  "message": "Coupons fetched",
+  "data": [
+    {
+      "couponId": 1,
+      "couponCode": "SAVE20",
+      "status": "APPROVED"
+    }
+  ]
+}
+```
+
+### DELETE `/api/coupons/{couponId}`
+- Access: `MARKETING_MANAGER`, `STORE_MANAGER`
+
+Request:
+```json
+{}
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Coupon deleted",
+  "data": null
+}
+```
+
+## Campaign APIs
+
+### POST `/api/campaigns`
 - Access: `MARKETING_MANAGER`
 
 Request:
@@ -377,26 +619,92 @@ Response:
 }
 ```
 
-### 18. Approve or Reject Campaign
-- Method: `PATCH`
-- URL: `/api/campaigns/{campaignId}/status?status=APPROVED`
+### PATCH `/api/campaigns/{campaignId}/status?status=APPROVED`
 - Access: `STORE_MANAGER`
 
-### 19. List Active Campaigns By Age
-- Method: `GET`
-- URL: `/api/campaigns/active?age=18`
+Request:
+```json
+{}
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Campaign status updated",
+  "data": {
+    "campaignId": 1,
+    "status": "APPROVED"
+  }
+}
+```
+
+### GET `/api/campaigns/active?age=18`
 - Access: `CUSTOMER`
 
-### 20. List All Campaigns
-- Method: `GET`
-- URL: `/api/campaigns`
+Request:
+```json
+{}
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Active campaigns",
+  "data": [
+    {
+      "campaignId": 1,
+      "campaignName": "Teen Week",
+      "status": "APPROVED"
+    }
+  ]
+}
+```
+
+### GET `/api/campaigns`
 - Access: `MARKETING_MANAGER`, `STORE_MANAGER`
 
-## Module 6: Redemption Engine
+Request:
+```json
+{}
+```
 
-### 21. Checkout and Redeem
-- Method: `POST`
-- URL: `/api/redemptions/checkout`
+Response:
+```json
+{
+  "success": true,
+  "message": "Campaigns fetched",
+  "data": [
+    {
+      "campaignId": 1,
+      "campaignName": "Teen Week",
+      "status": "APPROVED"
+    }
+  ]
+}
+```
+
+### DELETE `/api/campaigns/{campaignId}`
+- Access: `MARKETING_MANAGER`, `STORE_MANAGER`
+
+Request:
+```json
+{}
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Campaign deleted",
+  "data": null
+}
+```
+
+## Redemption APIs
+
+### POST `/api/redemptions/checkout`
 - Access: `CUSTOMER`
 
 Request:
@@ -429,12 +737,15 @@ Response:
 }
 ```
 
-## Module 7: Analytics
+## Analytics APIs
 
-### 22. Analytics Summary
-- Method: `GET`
-- URL: `/api/analytics/summary`
+### GET `/api/analytics/summary`
 - Access: `STORE_MANAGER`
+
+Request:
+```json
+{}
+```
 
 Response:
 ```json
@@ -461,12 +772,15 @@ Response:
 }
 ```
 
-## Module 8: Notifications
+## Notification APIs
 
-### 23. Get My Notifications
-- Method: `GET`
-- URL: `/api/notifications/me`
+### GET `/api/notifications/me`
 - Access: `ADMIN`, `MERCHANDISER`, `MARKETING_MANAGER`, `STORE_MANAGER`
+
+Request:
+```json
+{}
+```
 
 Response:
 ```json
@@ -480,16 +794,20 @@ Response:
       "status": "UNREAD",
       "category": "COUPON",
       "createdBy": 3,
-      "targetUserId": 4
+      "targetUserId": 4,
+      "createdAt": "2026-03-17T10:45:00"
     }
   ]
 }
 ```
 
-### 24. Mark Notification as Read
-- Method: `PATCH`
-- URL: `/api/notifications/{id}/read`
+### PATCH `/api/notifications/{id}/read`
 - Access: Authenticated
+
+Request:
+```json
+{}
+```
 
 Response:
 ```json

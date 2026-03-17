@@ -1,10 +1,10 @@
 package com.cts.promoengine.security;
 
-import com.cts.promoengine.common.exception.ResourceNotFoundException;
-import com.cts.promoengine.module1.identity.entity.Customer;
-import com.cts.promoengine.module1.identity.entity.InternalUser;
-import com.cts.promoengine.module1.identity.repository.CustomerRepository;
-import com.cts.promoengine.module1.identity.repository.InternalUserRepository;
+import com.cts.promoengine.entity.Customer;
+import com.cts.promoengine.entity.InternalUser;
+import com.cts.promoengine.exception.ResourceNotFoundException;
+import com.cts.promoengine.repository.CustomerRepository;
+import com.cts.promoengine.repository.InternalUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;

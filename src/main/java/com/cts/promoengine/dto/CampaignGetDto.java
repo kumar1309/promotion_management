@@ -1,0 +1,27 @@
+package com.cts.promoengine.dto;
+
+import com.cts.promoengine.enums.ApprovalStatus;
+import com.cts.promoengine.enums.DiscountType;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class CampaignGetDto {
+    private Long campaignId;
+    private String campaignName;
+    private String description;
+    private ApprovalStatus status;
+    private Integer minAge;
+    private Integer maxAge;
+    private DiscountType discountType;
+    private BigDecimal amount;
+    private LocalDate startDate;
+    private LocalDate endDate;
+    private Long createdBy;
+    private List<Long> productIds;
+    private List<Long> categoryIds;
+}

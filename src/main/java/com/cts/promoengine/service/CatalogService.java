@@ -1,0 +1,110 @@
+package com.cts.promoengine.service;
+
+import com.cts.promoengine.dto.CategoryGetDto;
+import com.cts.promoengine.dto.CreateCategoryRequest;
+import com.cts.promoengine.dto.CreateProductRequest;
+import com.cts.promoengine.dto.ProductGetDto;
+import com.cts.promoengine.entity.Category;
+import com.cts.promoengine.entity.Product;
+import com.cts.promoengine.exception.BusinessException;
+import com.cts.promoengine.exception.ResourceNotFoundException;
+import com.cts.promoengine.repository.CampaignCategoryRepository;
+import com.cts.promoengine.repository.CampaignProductRepository;
+import com.cts.promoengine.repository.CategoryRepository;
+import com.cts.promoengine.repository.ProductRepository;
+import com.cts.promoengine.repository.PromotionCategoryRepository;
+import com.cts.promoengine.repository.PromotionProductRepository;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class CatalogService {
+
+    private final CategoryRepository categoryRepository;
+    private final ProductRepository productRepository;
+    private final PromotionProductRepository promotionProductRepository;
+    private final PromotionCategoryRepository promotionCategoryRepository;
+    private final CampaignProductRepository campaignProductRepository;
+    private final CampaignCategoryRepository campaignCategoryRepository;
+    private final AuditLogService auditLogService;
+
+    public CategoryGetDto createCategory(CreateCategoryRequest request, Long actorUserId) {
+        Category category = new Category();
+        category.setCategoryName(request.getCategoryName());
+        Category saved = categoryRepository.save(category);
+        auditLogService.logAction(actorUserId, "CATEGORY_CREATE", "Created categoryId=" + saved.getCategoryId());
+        return toCategoryDto(saved);
+    }
+
+    public ProductGetDto createProduct(CreateProductRequest request, Long actorUserId) {
+        Category category = categoryRepository.findById(request.getCategoryId())
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
+
+        Product product = new Product();
+        product.setCategory(category);
+        product.setName(request.getName());
+        product.setSku(request.getSku());
+        product.setPrice(request.getPrice());
+        product.setImageUrl(request.getImageUrl());
+
+        Product saved = productRepository.save(product);
+        auditLogService.logAction(actorUserId, "PRODUCT_CREATE", "Created productId=" + saved.getProductId());
+        return toProductDto(saved);
+    }
+
+    public List<ProductGetDto> searchProducts(String keyword) {
+        return productRepository.findByNameContainingIgnoreCase(keyword == null ? "" : keyword)
+                .stream()
+                .map(this::toProductDto)
+                .toList();
+    }
+
+    public List<CategoryGetDto> searchCategories(String keyword) {
+        return categoryRepository.findByCategoryNameContainingIgnoreCase(keyword == null ? "" : keyword)
+                .stream()
+                .map(this::toCategoryDto)
+                .toList();
+    }
+
+    public void deleteProduct(Long productId, Long actorUserId) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
+        promotionProductRepository.deleteByProduct_ProductId(productId);
+        campaignProductRepository.deleteByProduct_ProductId(productId);
+        auditLogService.logAction(actorUserId, "PRODUCT_DELETE", "Deleted productId=" + product.getProductId() + ", sku=" + product.getSku());
+        productRepository.delete(product);
+    }
+
+    public void deleteCategory(Long categoryId, Long actorUserId) {
+        Category category = categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
+        if (!productRepository.findByCategory_CategoryId(categoryId).isEmpty()) {
+            throw new BusinessException("Delete products in this category before deleting the category");
+        }
+        promotionCategoryRepository.deleteByCategory_CategoryId(categoryId);
+        campaignCategoryRepository.deleteByCategory_CategoryId(categoryId);
+        auditLogService.logAction(actorUserId, "CATEGORY_DELETE", "Deleted categoryId=" + category.getCategoryId());
+        categoryRepository.delete(category);
+    }
+
+    private CategoryGetDto toCategoryDto(Category category) {
+        return CategoryGetDto.builder()
+                .categoryId(category.getCategoryId())
+                .categoryName(category.getCategoryName())
+                .build();
+    }
+
+    private ProductGetDto toProductDto(Product product) {
+        return ProductGetDto.builder()
+                .productId(product.getProductId())
+                .categoryId(product.getCategory() != null ? product.getCategory().getCategoryId() : null)
+                .categoryName(product.getCategory() != null ? product.getCategory().getCategoryName() : null)
+                .name(product.getName())
+                .sku(product.getSku())
+                .price(product.getPrice())
+                .imageUrl(product.getImageUrl())
+                .build();
+    }
+}
